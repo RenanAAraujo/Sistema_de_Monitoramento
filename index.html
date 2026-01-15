@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PHP System Monitor | Dashboard de Infraestrutura</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap');
+        body { font-family: 'JetBrains Mono', monospace; }
+        .status-pulse {
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: .5; }
+        }
+    </style>
+</head>
+<body class="bg-[#0a0a0c] text-slate-300 p-4 md:p-8">
+
+    <div class="max-w-5xl mx-auto space-y-8">
+        <!-- Header -->
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-[#121216] p-6 rounded-2xl border border-white/5">
+            <div>
+                <h1 class="text-white text-xl font-bold flex items-center gap-2">
+                    <i data-lucide="activity" class="text-indigo-500"></i>
+                    SISTEMA DE MONITORAMENTO V1.0
+                </h1>
+                <p class="text-xs text-slate-500 mt-1 uppercase tracking-widest">Node: Servidor-Produção-01</p>
+            </div>
+            <div class="flex items-center gap-3 bg-emerald-500/10 px-4 py-2 rounded-full border border-emerald-500/20">
+                <div class="w-2 h-2 bg-emerald-500 rounded-full status-pulse"></div>
+                <span class="text-emerald-500 text-xs font-bold uppercase">Sistema Online</span>
+            </div>
+        </div>
+
+        <!-- Grid de Métricas -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            
+            <!-- CPU -->
+            <div class="bg-[#121216] p-6 rounded-2xl border border-white/5">
+                <div class="flex justify-between items-start mb-4">
+                    <i data-lucide="cpu" class="text-indigo-400 w-6 h-6"></i>
+                    <span class="text-[10px] text-slate-500 font-bold uppercase">Processamento</span>
+                </div>
+                <div class="text-3xl font-bold text-white mb-2" id="cpu-val">24%</div>
+                <div class="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden">
+                    <div class="bg-indigo-500 h-full w-[24%]" id="cpu-bar"></div>
+                </div>
+                <p class="text-[10px] text-slate-500 mt-4 italic">// Load Average: 0.85, 0.90, 1.02</p>
+            </div>
+
+            <!-- RAM -->
+            <div class="bg-[#121216] p-6 rounded-2xl border border-white/5">
+                <div class="flex justify-between items-start mb-4">
+                    <i data-lucide="layers" class="text-sky-400 w-6 h-6"></i>
+                    <span class="text-[10px] text-slate-500 font-bold uppercase">Memória RAM</span>
+                </div>
+                <div class="text-3xl font-bold text-white mb-2" id="ram-val">4.2<span class="text-sm font-normal text-slate-500">/16GB</span></div>
+                <div class="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden">
+                    <div class="bg-sky-500 h-full w-[35%]" id="ram-bar"></div>
+                </div>
+                <p class="text-[10px] text-slate-500 mt-4 italic">// Cache: 1.2GB | Swap: 0MB</p>
+            </div>
+
+            <!-- DISCO -->
+            <div class="bg-[#121216] p-6 rounded-2xl border border-white/5">
+                <div class="flex justify-between items-start mb-4">
+                    <i data-lucide="hard-drive" class="text-emerald-400 w-6 h-6"></i>
+                    <span class="text-[10px] text-slate-500 font-bold uppercase">Armazenamento</span>
+                </div>
+                <div class="text-3xl font-bold text-white mb-2" id="disk-val">120<span class="text-sm font-normal text-slate-500">/500GB</span></div>
+                <div class="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden">
+                    <div class="bg-emerald-500 h-full w-[24%]" id="disk-bar"></div>
+                </div>
+                <p class="text-[10px] text-slate-500 mt-4 italic">// Filesystem: EXT4 (NVMe)</p>
+            </div>
+
+        </div>
+
+        <!-- Terminal Log Mockup -->
+        <div class="bg-[#050507] p-6 rounded-2xl border border-white/5 font-mono text-[11px] leading-relaxed overflow-hidden">
+            <div class="flex items-center gap-2 mb-4 border-b border-white/5 pb-2">
+                <div class="flex gap-1.5">
+                    <div class="w-2 h-2 rounded-full bg-red-500/50"></div>
+                    <div class="w-2 h-2 rounded-full bg-yellow-500/50"></div>
+                    <div class="w-2 h-2 rounded-full bg-green-500/50"></div>
+                </div>
+                <span class="text-slate-600 uppercase font-bold text-[9px] ml-2">System Console</span>
+            </div>
+            <div class="space-y-1 text-slate-500" id="terminal-log">
+                <p><span class="text-indigo-500">[SYSTEM]</span> Initializing system monitor...</p>
+                <p><span class="text-indigo-500">[SYSTEM]</span> Connected to localhost:8080</p>
+                <p><span class="text-emerald-500">[INFO]</span> Fetching hardware metrics via PHP shell_exec...</p>
+                <p><span class="text-slate-600">[DEBUG]</span> CPU Temperature: 42°C</p>
+            </div>
+        </div>
+        
+        <!-- Documentação para o GitHub -->
+        <div class="bg-indigo-600/5 p-8 rounded-2xl border border-indigo-500/20">
+            <h2 class="text-white font-bold mb-4">Sobre este Projeto (GitHub)</h2>
+            <p class="text-sm text-slate-400 mb-6 leading-relaxed">
+                Este projeto demonstra a capacidade de integrar **PHP Nativo** com o sistema operacional para monitorar a saúde do hardware. Ele utiliza funções de execução de comandos (`shell_exec` ou `exec`) para ler dados do `/proc` (Linux) ou `wmic` (Windows).
+            </p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-[11px] font-bold text-indigo-400 uppercase">
+                <div class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4"></i> Comunicação assíncrona com Fetch API</div>
+                <div class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4"></i> Manipulação de dados JSON via PHP</div>
+                <div class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4"></i> Frontend leve sem bibliotecas JS pesadas</div>
+                <div class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4"></i> Integração Hardware-Software</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        // Simulação de atualização de dados (Como se viesse do backend PHP)
+        function updateMetrics() {
+            const cpu = Math.floor(Math.random() * 40) + 10;
+            const ram = (Math.random() * 2 + 3).toFixed(1);
+            
+            document.getElementById('cpu-val').innerText = cpu + '%';
+            document.getElementById('cpu-bar').style.width = cpu + '%';
+            
+            document.getElementById('ram-val').innerHTML = ram + '<span class="text-sm font-normal text-slate-500">/16GB</span>';
+            document.getElementById('ram-bar').style.width = ((ram / 16) * 100) + '%';
+
+            // Adicionar log fictício
+            const log = document.getElementById('terminal-log');
+            const newEntry = document.createElement('p');
+            const time = new Date().toLocaleTimeString();
+            newEntry.innerHTML = `<span class="text-slate-700">[${time}]</span> <span class="text-indigo-400">GET</span> /api/metrics - 200 OK`;
+            log.appendChild(newEntry);
+            
+            if (log.children.length > 8) log.removeChild(log.firstChild);
+        }
+
+        setInterval(updateMetrics, 3000);
+    </script>
+</body>
+</html>
